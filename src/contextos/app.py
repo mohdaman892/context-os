@@ -28,8 +28,8 @@ class ContextOS:
         self.embedder = CachedEmbedder(self.provider, self.embed_repo)
         self.ingestion = ConversationIngestion(self)
 
-    def ingest(self, path: str | Path) -> str:
-        return self.ingestion.ingest_file(Path(path))
+    def ingest(self, path: str | Path, *, workspace_only: bool = False) -> str:
+        return self.ingestion.ingest_file(Path(path), workspace_only=workspace_only)
 
     def ingest_messages(
         self,

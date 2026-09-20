@@ -50,8 +50,8 @@ def handle_ingest_messages(
 
 
 def handle_ingest_file(app: ContextOS, path: str) -> dict:
-    session_id = app.ingest(Path(path))
-    return {"session_id": session_id, "path": str(path)}
+    session_id = app.ingest(path, workspace_only=True)
+    return {"session_id": session_id, "path": str(Path(path))}
 
 
 def handle_stats(app: ContextOS, project_id: str | None = None) -> dict:

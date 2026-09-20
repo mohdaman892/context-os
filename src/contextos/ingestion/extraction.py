@@ -8,6 +8,7 @@ from pathlib import Path
 from contextos.domain.edges import Edge, RelationshipType
 from contextos.domain.nodes import Node, NodeType
 from contextos.domain.sessions import Session, SessionStatus
+from contextos.security import safe_id
 
 FILE_RE = re.compile(r"\b[\w./-]+\.(py|ts|tsx|js|jsx|go|rs|java|sql)\b")
 ERROR_RE = re.compile(r"\b[A-Z][A-Za-z0-9]+(?:Error|Exception|Timeout)\b")
@@ -161,8 +162,11 @@ def load_conversation_json(path: Path) -> dict:
 
 def session_from_payload(payload: dict) -> Session:
     return Session(
-        id=payload["session_id"],
-        project_id=payload.get("project") or payload.get("project_id"),
+        id=safe_id(str(payload.get("session_id") or ""), "session_id"),
+        project_id=safe_id(
+            str(payload.get("project") or payload.get("project_id") or ""),
+            "project_id",
+        ),
         objective=payload.get("objective") or "",
         status=SessionStatus.CLOSED,
     )

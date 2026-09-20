@@ -12,6 +12,11 @@ from contextos.identity import (
     normalize_message,
     resolve_project_id,
 )
+from contextos.security import (
+    assert_under_data_dir,
+    resolve_ingest_file,
+    safe_id,
+)
 from contextos.embeddings.cache import content_hash, normalize_text
 from contextos.ingestion.extraction import (
     conversation_id,
@@ -28,8 +33,14 @@ class ConversationIngestion:
     def __init__(self, app) -> None:
         self.app = app
 
-    def ingest_file(self, path: Path) -> str:
-        payload = load_conversation_json(path)
+    def ingest_file(self, path: Path, *, workspace_only: bool = False) -> str:
+        safe_path = resolve_ingest_file(
+            path,
+            config_root=self.app.config.root,
+            data_path=self.app.config.data_path,
+            workspace_only=workspace_only,
+        )
+        payload = load_conversation_json(safe_path)
         return self.ingest_payload(payload)
 
     def ingest_payload(self, payload: dict) -> str:
@@ -47,7 +58,11 @@ class ConversationIngestion:
         objective: str | None = None,
     ) -> dict:
         project_id = resolve_project_id(project_id)
-        session_id = (session_id or "").strip() or default_session_id(project_id)
+        session_id = (
+            safe_id(session_id, "session_id")
+            if session_id and session_id.strip()
+            else default_session_id(project_id)
+        )
         path = self._raw_path(project_id, session_id)
         if path.exists():
             payload = json.loads(path.read_text())
@@ -155,7 +170,10 @@ class ConversationIngestion:
         self._embed_nodes(to_embed)
 
     def _raw_path(self, project_id: str, session_id: str) -> Path:
-        return self.app.config.data_path / project_id / "conversations" / f"{session_id}.json"
+        project_id = safe_id(project_id, "project_id")
+        session_id = safe_id(session_id, "session_id")
+        path = self.app.config.data_path / project_id / "conversations" / f"{session_id}.json"
+        return assert_under_data_dir(path, self.app.config.data_path)
 
     def _gold(
         self, payload: dict, project_id: str, session_id: str, conv_id: str
@@ -214,9 +232,9 @@ class ConversationIngestion:
         )
 
     def _write_raw(self, project_id: str, session_id: str, payload: dict) -> None:
-        directory = self.app.config.data_path / project_id / "conversations"
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / f"{session_id}.json"
+        path = self._raw_path(project_id, session_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        assert_under_data_dir(path, self.app.config.data_path)
         path.write_text(json.dumps(payload, indent=2))
 
     def _conversation_rollup(self, objective: str, messages: list[dict], payload: dict) -> str:
