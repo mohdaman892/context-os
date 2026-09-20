@@ -1,0 +1,30 @@
+{
+  "session_id": "session-003",
+  "project": "payment-service",
+  "objective": "JWT refresh bug",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Refresh tokens fail after expiry. ExpiredSignatureError is raised in auth_middleware.py when the access token is stale."
+    },
+    {
+      "role": "assistant",
+      "content": "Problem: access tokens expire while refresh is ignored. Fix: accept a refresh token path without re-running full payment auth. Constraint: do not skip JWT validation on payment routes."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "problem-jwt-refresh",
+        "type": "problem",
+        "title": "JWT refresh ignores expired access tokens",
+        "content": "ExpiredSignatureError occurs because refresh handling still required a valid access JWT."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-003", "target": "problem-jwt-refresh", "type": "produces"},
+      {"source": "conversation:session-003", "target": "file:payment-service:auth_middleware.py", "type": "modifies"},
+      {"source": "conversation:session-003", "target": "decision-jwt-middleware", "type": "references"}
+    ]
+  }
+}

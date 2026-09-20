@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contextos"
+version = "0.1.0"
+description = "Engineering Continuity Graph: local-first graph memory for AI coding sessions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ECG" }]
+dependencies = [
+  "numpy>=1.26",
+  "typer>=0.12",
+  "sentence-transformers>=3.0",
+  "mcp>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+contextos = "contextos.cli.main:app"
+contextos-mcp = "contextos.mcp.server:run"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+  "slow: tests that load the local Sentence Transformers model",
+]

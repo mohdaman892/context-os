@@ -1,0 +1,29 @@
+{
+  "session_id": "session-010",
+  "project": "payment-service",
+  "objective": "Refactoring discussion",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Should we split payment_service.py into smaller modules? This is a refactoring discussion, not a behavior change."
+    },
+    {
+      "role": "assistant",
+      "content": "Defer splitting payment_service.py. Constraint: do not mix the refactor with retry behavior changes."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-defer-refactor",
+        "type": "decision",
+        "title": "Defer splitting payment_service.py",
+        "content": "Keep payment_service.py intact until retry behavior is stable."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-010", "target": "decision-defer-refactor", "type": "produces"},
+      {"source": "conversation:session-010", "target": "file:payment-service:payment_service.py", "type": "discusses"}
+    ]
+  }
+}

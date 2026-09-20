@@ -1,0 +1,51 @@
+{
+  "session_id": "session-007",
+  "project": "context-os",
+  "objective": "Token-aware packing dumped JWT into retry context",
+  "messages": [
+    {
+      "role": "user",
+      "content": "retrieve 'Fix payment retry logic' --budget 3000 still included JWT middleware and 30+ nodes. Budget is not a quality filter if we fill it greedily."
+    },
+    {
+      "role": "assistant",
+      "content": "Problem: greedy pack by score until 3000 tokens included everything above a tiny floor, including auth history.\n\nDecision: token-aware packing in src/contextos/retrieval/context_packer.py uses max_selected=12, min_relative_score=0.52 of the best candidate, max_messages=6, max_per_conversation=4. Type quotas stop dumping twelve messages from one chat.\n\nConstraint: do not 'fix' benchmark recall by forcing gold node ids into the packer. If E does not beat A, that is a valid research result.\n\nToken counts are ceil(len/4) in src/contextos/tokens.py — an estimate, not tiktoken."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-packer-caps",
+        "type": "decision",
+        "title": "Cap selected nodes and relative score",
+        "content": "Packer: max_selected 12, min_relative_score 0.52, message and per-conversation quotas. A 3000 token budget must not mean 'fill with the whole graph.'"
+      },
+      {
+        "id": "problem-budget-fill",
+        "type": "problem",
+        "title": "Token budget filled with irrelevant nodes",
+        "content": "Early retrieve for payment retry packed JWT/auth history because greedy fill used the full 3000 budget."
+      },
+      {
+        "id": "file:context-os:src/contextos/retrieval/context_packer.py",
+        "type": "file",
+        "title": "src/contextos/retrieval/context_packer.py",
+        "content": "Greedy value/token packing with diversity quotas and relative score floor."
+      },
+      {
+        "id": "constraint-no-gold-stuffing",
+        "type": "constraint",
+        "title": "Do not stuff gold ids in the packer",
+        "content": "Benchmark honesty: if graph retrieval loses, document it. Do not hardcode expected memories into packing."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-007", "target": "decision-packer-caps", "type": "produces"},
+      {"source": "conversation:session-007", "target": "problem-budget-fill", "type": "produces"},
+      {"source": "conversation:session-007", "target": "constraint-no-gold-stuffing", "type": "produces"},
+      {"source": "conversation:session-007", "target": "file:context-os:src/contextos/retrieval/context_packer.py", "type": "modifies"},
+      {"source": "decision-packer-caps", "target": "problem-budget-fill", "type": "applies_to"},
+      {"source": "decision-packer-caps", "target": "architecture-hybrid-retrieval", "type": "applies_to"}
+    ]
+  }
+}

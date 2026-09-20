@@ -1,0 +1,58 @@
+{
+  "session_id": "session-005",
+  "project": "context-os",
+  "objective": "Gold graph vs heuristic extraction",
+  "messages": [
+    {
+      "role": "user",
+      "content": "If regex extraction misses Decision #6, we cannot tell whether graph retrieval failed. How do we ingest?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: split graph quality from retrieval quality. Ingestion still runs deterministic extractors in src/contextos/ingestion/extraction.py (file paths, *Error/*Timeout names, tech lexicon, 'we decided', 'constraint:').\n\nBenchmark and serious demos also pass a gold object in the JSON: authored nodes and edges with stable ids. Gold merges on ingest so Experiment C/E tests traversal, not NLP.\n\nConstraint: do not call an LLM to extract knowledge in phase 1. Heuristics stay inspectable and slightly noisy on purpose."
+    },
+    {
+      "role": "user",
+      "content": "Heuristic nodes were crowding out gold decisions in packing."
+    },
+    {
+      "role": "assistant",
+      "content": "Solution: heuristic nodes get confidence ~0.55 and a ranking penalty in src/contextos/graph/ranking.py. Gold nodes keep confidence ~0.95. Do not special-case gold ids inside the packer; that would fake the hypothesis."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-gold-plus-heuristics",
+        "type": "decision",
+        "title": "Gold annotations plus boring extractors",
+        "content": "JSON may include gold.nodes and gold.edges. Heuristics still run. Phase 1 does not use an LLM extractor. Packer must not stuff gold ids."
+      },
+      {
+        "id": "file:context-os:src/contextos/ingestion/extraction.py",
+        "type": "file",
+        "title": "src/contextos/ingestion/extraction.py",
+        "content": "Deterministic extractors for files, errors, tech, decision and constraint cues."
+      },
+      {
+        "id": "file:context-os:src/contextos/ingestion/conversation.py",
+        "type": "file",
+        "title": "src/contextos/ingestion/conversation.py",
+        "content": "Ingest pipeline: raw JSON, session, conversation/message nodes, extract, gold merge, batch embed."
+      },
+      {
+        "id": "problem-extraction-vs-retrieval",
+        "type": "problem",
+        "title": "Bad extraction can invalidate the graph hypothesis",
+        "content": "If auto-extraction misses decisions, a failed demo does not tell us whether weighted traversal failed."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-005", "target": "decision-gold-plus-heuristics", "type": "produces"},
+      {"source": "conversation:session-005", "target": "problem-extraction-vs-retrieval", "type": "produces"},
+      {"source": "conversation:session-005", "target": "file:context-os:src/contextos/ingestion/extraction.py", "type": "modifies"},
+      {"source": "conversation:session-005", "target": "file:context-os:src/contextos/ingestion/conversation.py", "type": "modifies"},
+      {"source": "decision-gold-plus-heuristics", "target": "problem-extraction-vs-retrieval", "type": "applies_to"}
+    ]
+  }
+}

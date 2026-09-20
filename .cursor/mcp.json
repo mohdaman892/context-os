@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "contextos": {
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "contextos.mcp"],
+      "env": {
+        "CONTEXTOS_PROJECT": "context-os"
+      }
+    }
+  }
+}

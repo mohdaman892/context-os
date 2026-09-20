@@ -1,0 +1,15 @@
+---
+description: Use ContextOS MCP to retrieve prior engineering memory and ingest the current chat.
+alwaysApply: true
+---
+
+# ContextOS MCP
+
+If ContextOS MCP tools are available (`retrieve_context`, `ingest_messages`):
+
+1. At the start of substantive engineering work, call `retrieve_context` with the user's current ask. Use `project_id` `context-os` unless the user named another project.
+2. Treat returned `context_text` as prior engineering memory. Do not ask the user to re-explain decisions, constraints, or failures already retrieved.
+3. After a meaningful exchange (the user ask plus your assistant reply, or when finishing a task), call `ingest_messages` with those turns as `[{ "role": "user"|"assistant", "content": "..." }]`. Skip secrets, `.env` values, credentials, and huge stack dumps.
+4. Skip ingest for pure chitchat with no engineering content.
+
+MCP cannot see chats unless you call these tools. Retrieval and ingest only happen when you invoke them.

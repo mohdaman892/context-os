@@ -1,0 +1,43 @@
+{
+  "session_id": "session-008",
+  "project": "context-os",
+  "objective": "Packaging: hatchling editable install failed",
+  "messages": [
+    {
+      "role": "user",
+      "content": "pip install -e . succeeded but `contextos` CLI raises ModuleNotFoundError: contextos. pytest worked via pythonpath."
+    },
+    {
+      "role": "assistant",
+      "content": "Problem: hatchling editable install wrote dist-info without a package or .pth, so the contextos module was not importable from the venv.\n\nDecision: switch pyproject.toml to setuptools with package-dir = {\"\" = \"src\"} and find packages in src. Console script remains contextos = contextos.cli.main:app.\n\nThis supersedes the hatchling wheel.sources mapping that broke editable mode. Tests keep pythonpath = src as a belt-and-suspenders."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "problem-hatchling-editable",
+        "type": "problem",
+        "title": "Hatchling editable install missing package",
+        "content": "After pip install -e, CLI could not import contextos. pytest only worked because pythonpath included src."
+      },
+      {
+        "id": "decision-setuptools-src",
+        "type": "decision",
+        "title": "Use setuptools src layout",
+        "content": "pyproject.toml uses setuptools.build_meta, package-dir src, packages.find where=src. Replaces broken hatchling editable config."
+      },
+      {
+        "id": "file:context-os:pyproject.toml",
+        "type": "file",
+        "title": "pyproject.toml",
+        "content": "Package metadata, setuptools src layout, contextos CLI script, pytest pythonpath."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-008", "target": "problem-hatchling-editable", "type": "produces"},
+      {"source": "conversation:session-008", "target": "decision-setuptools-src", "type": "produces"},
+      {"source": "conversation:session-008", "target": "file:context-os:pyproject.toml", "type": "modifies"},
+      {"source": "decision-setuptools-src", "target": "problem-hatchling-editable", "type": "applies_to"}
+    ]
+  }
+}

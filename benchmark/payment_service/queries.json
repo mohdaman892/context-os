@@ -1,0 +1,60 @@
+{
+  "project": "payment-service",
+  "queries": [
+    {
+      "id": "q-retry-fix",
+      "query": "Fix payment retry logic",
+      "gold_node_ids": [
+        "conversation:session-004",
+        "conversation:session-005",
+        "conversation:session-006",
+        "conversation:session-009",
+        "decision-retry-policy",
+        "problem-redis-timeout",
+        "architecture-payment-retry",
+        "constraint-retry-idempotent",
+        "file:payment-service:payment_service.py",
+        "task-payment-retry",
+        "solution-retry-impl"
+      ]
+    },
+    {
+      "id": "q-retry-api",
+      "query": "Add retry handling to payment API.",
+      "gold_node_ids": [
+        "conversation:session-004",
+        "conversation:session-006",
+        "conversation:session-009",
+        "decision-retry-policy",
+        "architecture-payment-retry",
+        "constraint-retry-idempotent",
+        "file:payment-service:payment_service.py",
+        "task-payment-retry"
+      ]
+    },
+    {
+      "id": "q-jwt-why",
+      "query": "For authentication, why did we move JWT validation into middleware?",
+      "gold_node_ids": [
+        "conversation:session-001",
+        "conversation:session-002",
+        "decision-jwt-middleware",
+        "architecture-auth",
+        "file:payment-service:auth_middleware.py",
+        "task-auth"
+      ]
+    },
+    {
+      "id": "q-redis",
+      "query": "What was the decision regarding Redis?",
+      "gold_node_ids": [
+        "decision-retry-policy",
+        "decision-redis-cache",
+        "problem-redis-timeout",
+        "conversation:session-005",
+        "conversation:session-006",
+        "error:payment-service:RedisTimeoutError"
+      ]
+    }
+  ]
+}

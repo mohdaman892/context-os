@@ -1,0 +1,35 @@
+{
+  "session_id": "session-008",
+  "project": "payment-service",
+  "objective": "API error handling",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Standardize API error handling. PaymentValidationError should map to 400 in errors.py."
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: map PaymentValidationError to HTTP 400 and unexpected errors to 500. Constraint: do not leak stack traces."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-api-errors",
+        "type": "decision",
+        "title": "Map domain errors to HTTP status",
+        "content": "PaymentValidationError becomes 400; unknown failures become 500 without stack traces."
+      },
+      {
+        "id": "file:payment-service:errors.py",
+        "type": "file",
+        "title": "errors.py",
+        "content": "API error mapping."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-008", "target": "decision-api-errors", "type": "produces"},
+      {"source": "conversation:session-008", "target": "file:payment-service:errors.py", "type": "modifies"}
+    ]
+  }
+}

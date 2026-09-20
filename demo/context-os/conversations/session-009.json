@@ -1,0 +1,46 @@
+{
+  "session_id": "session-009",
+  "project": "context-os",
+  "objective": "CLI contract: ingest is a path, retrieve is a query",
+  "messages": [
+    {
+      "role": "user",
+      "content": "How do I actually use ingest vs retrieve? Is the retrieve string a file path?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: ingest takes a filesystem path to a JSON file or a directory of JSON files. retrieve takes an English query string plus --project matching the JSON project field, and --budget for the packer.\n\nExample for this repo demo:\ncontextos ingest demo/context-os/conversations\ncontextos retrieve \"Why did we skip expanding through the project node?\" --project context-os --budget 3000\n\nConstraint: --project is not a path. If JSON says project context-os, retrieve must use --project context-os.\n\nbenchmark is a research harness over gold queries; it is not how you use ECG on a product repo. Real use is export chat → ingest → retrieve → paste final context into a new agent."
+    },
+    {
+      "role": "user",
+      "content": "Where does data go?"
+    },
+    {
+      "role": "assistant",
+      "content": "Relative to the cwd of the command: .contextos/data from contextos.toml. SQLite is contextos.sqlite there; raw JSON copied under <project>/conversations/."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-cli-path-vs-query",
+        "type": "decision",
+        "title": "ingest=path, retrieve=query",
+        "content": "ingest argument is a file or directory path. retrieve argument is natural language. --project is the project id string from JSON, not a filesystem path."
+      },
+      {
+        "id": "architecture-sidecar-workflow",
+        "type": "architecture",
+        "title": "Export, ingest, retrieve, paste",
+        "content": "ECG is a sidecar. Humans export transcripts to JSON, ingest into SQLite, retrieve a brief, paste into a fresh IDE agent session."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-009", "target": "decision-cli-path-vs-query", "type": "produces"},
+      {"source": "conversation:session-009", "target": "architecture-sidecar-workflow", "type": "produces"},
+      {"source": "conversation:session-009", "target": "file:context-os:src/contextos/cli/main.py", "type": "references"},
+      {"source": "decision-cli-path-vs-query", "target": "decision-cli-sidecar", "type": "references"},
+      {"source": "architecture-sidecar-workflow", "target": "decision-cli-sidecar", "type": "applies_to"}
+    ]
+  }
+}

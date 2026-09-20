@@ -1,0 +1,66 @@
+{
+  "session_id": "session-004",
+  "project": "context-os",
+  "objective": "Local BGE embeddings and content-hash cache",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Which embedding model? I almost wired OpenAI text-embedding-3-small."
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: Sentence Transformers with BAAI/bge-small-en-v1.5, local only. Normalize embeddings so cosine similarity is a dot product in src/contextos/embeddings/similarity.py, not inside the ST adapter.\n\nInterface: EmbeddingProvider in src/contextos/embeddings/interface.py. Implementation BGEEmbeddingProvider in src/contextos/embeddings/local.py. Model loaded once globally. Batch encode, batch_size 32.\n\nConstraint: do not regenerate embeddings on every startup. Cache by SHA256(normalized_text) + model_name + dimension + normalized flag. Persist vectors on the node via EmbeddingRepository.\n\nEmbed: conversation rollup (objective + first/last messages + knowledge titles), each message, and knowledge nodes. Do not embed edges. Do not concatenate huge full transcripts into one conversation vector."
+    },
+    {
+      "role": "user",
+      "content": "Tests cannot download BGE every time."
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: HashEmbeddingProvider for unit tests (provider=hash). Optional slow test loads BGE only if CONTEXTOS_SLOW=1. First real ingest still downloads the model, then stays offline."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-bge-local",
+        "type": "decision",
+        "title": "Local BGE-small embeddings",
+        "content": "Use BAAI/bge-small-en-v1.5 via sentence-transformers. Normalized vectors, batched encode, content-hash cache in SQLite. No OpenAI embeddings."
+      },
+      {
+        "id": "decision-hash-embeddings-tests",
+        "type": "decision",
+        "title": "Hash embeddings in unit tests",
+        "content": "Tests inject HashEmbeddingProvider so pytest does not download BGE. Production CLI uses sentence-transformers."
+      },
+      {
+        "id": "file:context-os:src/contextos/embeddings/local.py",
+        "type": "file",
+        "title": "src/contextos/embeddings/local.py",
+        "content": "BGEEmbeddingProvider wrapping SentenceTransformer with singleton load."
+      },
+      {
+        "id": "file:context-os:src/contextos/embeddings/cache.py",
+        "type": "file",
+        "title": "src/contextos/embeddings/cache.py",
+        "content": "SHA256 content hash cache and batched embed_texts."
+      },
+      {
+        "id": "constraint-no-embed-edges",
+        "type": "constraint",
+        "title": "Never embed graph edges",
+        "content": "Edges are structural. Only conversations, messages, and knowledge nodes get vectors."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-004", "target": "decision-bge-local", "type": "produces"},
+      {"source": "conversation:session-004", "target": "decision-hash-embeddings-tests", "type": "produces"},
+      {"source": "conversation:session-004", "target": "constraint-no-embed-edges", "type": "produces"},
+      {"source": "conversation:session-004", "target": "file:context-os:src/contextos/embeddings/local.py", "type": "modifies"},
+      {"source": "conversation:session-004", "target": "file:context-os:src/contextos/embeddings/cache.py", "type": "modifies"},
+      {"source": "decision-bge-local", "target": "constraint-no-hosted-llm", "type": "references"},
+      {"source": "constraint-no-embed-edges", "target": "constraint-not-one-vector", "type": "references"}
+    ]
+  }
+}

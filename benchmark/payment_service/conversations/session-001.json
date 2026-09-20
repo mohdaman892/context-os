@@ -1,0 +1,44 @@
+{
+  "session_id": "session-001",
+  "project": "payment-service",
+  "objective": "Authentication architecture",
+  "messages": [
+    {
+      "role": "user",
+      "content": "We need an authentication architecture for payment-service. Should JWT validation live in each handler or in shared middleware?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: put JWT validation in shared middleware so handlers stay thin. Constraint: do not verify tokens ad hoc inside payment routes. Architecture: auth middleware sits in front of the HTTP API."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "architecture-auth",
+        "type": "architecture",
+        "title": "JWT validation in shared middleware",
+        "content": "Authentication for payment-service uses shared middleware that validates JWT before handlers run."
+      },
+      {
+        "id": "decision-jwt-middleware",
+        "type": "decision",
+        "title": "Validate JWT in middleware",
+        "content": "JWT validation moved into shared middleware instead of per-handler checks."
+      },
+      {
+        "id": "task-auth",
+        "type": "task",
+        "title": "Design authentication",
+        "content": "Design authentication architecture for payment-service."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-001", "target": "architecture-auth", "type": "produces"},
+      {"source": "conversation:session-001", "target": "decision-jwt-middleware", "type": "produces"},
+      {"source": "conversation:session-001", "target": "task-auth", "type": "discusses"},
+      {"source": "decision-jwt-middleware", "target": "architecture-auth", "type": "applies_to"},
+      {"source": "decision-jwt-middleware", "target": "task-auth", "type": "applies_to"}
+    ]
+  }
+}

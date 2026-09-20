@@ -1,0 +1,59 @@
+{
+  "session_id": "session-001",
+  "project": "context-os",
+  "objective": "Define the Engineering Continuity Graph thesis",
+  "messages": [
+    {
+      "role": "user",
+      "content": "I burn credits on long Cursor chats. New sessions forget architecture, failed experiments, and constraints. I do not want another chatbot wrapper. What should the durable unit of memory be?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: a conversation is an execution trace, not memory. Durable memory is an Engineering Continuity Graph of decisions, constraints, problems, files, and tasks extracted from chats.\n\nGoal: maximum engineering continuity with minimum context. When a new agent starts, retrieve ~2k–4k tokens of related graph memory instead of replaying 40k tokens of history.\n\nConstraint: do not treat a whole transcript as one vector document. That only answers 'what is semantically similar,' not 'what is related for continuing this task.'"
+    },
+    {
+      "role": "user",
+      "content": "Should we solve loop detection and cost reduction in phase 1 too?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: phase 1 only proves cross-session continuity. Loop detection, dashboards, and IDE hooks are out of scope until retrieval quality is measurable.\n\nArchitecture: ECG sits beside the existing IDE agent. The IDE still writes code. ECG only stores and compiles context."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "architecture-ecg-thesis",
+        "type": "architecture",
+        "title": "Graph memory, conversation as trace",
+        "content": "Conversations are execution traces. The Engineering Continuity Graph stores decisions, constraints, problems, files, and tasks. Retrieval must reconstruct minimum context to continue work, not dump similar chats."
+      },
+      {
+        "id": "decision-phase1-continuity-only",
+        "type": "decision",
+        "title": "Phase 1 proves continuity only",
+        "content": "Do not build loop detection, MCP, IDE integrations, or dashboards in phase 1. First validate graph retrieval vs carrying full history."
+      },
+      {
+        "id": "constraint-not-one-vector",
+        "type": "constraint",
+        "title": "Do not embed a whole conversation as one document",
+        "content": "Do not rely exclusively on vector similarity of concatenated transcripts. Messages and knowledge nodes are embedded separately; edges are not embedded."
+      },
+      {
+        "id": "task-phase1-poc",
+        "type": "task",
+        "title": "Ship a local retrieval POC",
+        "content": "Ingest JSON conversations, persist a graph, retrieve a token-budgeted ContextPackage with an explainable trace."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-001", "target": "architecture-ecg-thesis", "type": "produces"},
+      {"source": "conversation:session-001", "target": "decision-phase1-continuity-only", "type": "produces"},
+      {"source": "conversation:session-001", "target": "constraint-not-one-vector", "type": "produces"},
+      {"source": "conversation:session-001", "target": "task-phase1-poc", "type": "discusses"},
+      {"source": "decision-phase1-continuity-only", "target": "task-phase1-poc", "type": "applies_to"},
+      {"source": "constraint-not-one-vector", "target": "architecture-ecg-thesis", "type": "applies_to"}
+    ]
+  }
+}

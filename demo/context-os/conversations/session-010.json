@@ -1,0 +1,36 @@
+{
+  "session_id": "session-010",
+  "project": "context-os",
+  "objective": "Payment-service fixture vs this repo as the demo subject",
+  "messages": [
+    {
+      "role": "user",
+      "content": "The payment-service conversations are synthetic. I want to demo ECG on context-os itself."
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: keep benchmark/payment_service/ as the scored science dataset (queries.json gold ids, contextos benchmark). Add a separate demo corpus under demo/context-os/conversations/ whose project id is context-os, covering real decisions from this POC: BGE, SQLite, skip project hub, packer caps, setuptools, gold vs heuristics.\n\nConstraint: do not mix payment-service and context-os in one retrieve. --project selects the graph partition.\n\nAfter ingesting the demo folder, retrieve queries like:\n- Why did we not use Neo4j?\n- What embedding model do we use and why not OpenAI?\n- Why did JWT leak into retry retrieval and how did we fix it?\n- How should ingest vs retrieve arguments work?"
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-two-corpora",
+        "type": "decision",
+        "title": "Benchmark corpus vs product demo corpus",
+        "content": "payment-service under benchmark/ is for A–E metrics. demo/context-os/conversations is a walkthrough of this repository's own engineering memory. Different project ids."
+      },
+      {
+        "id": "task-demo-on-itself",
+        "type": "task",
+        "title": "Demo ECG using context-os chats",
+        "content": "Ingest demo/context-os/conversations and retrieve questions about ECG architecture as if starting a new coding session on this repo."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-010", "target": "decision-two-corpora", "type": "produces"},
+      {"source": "conversation:session-010", "target": "task-demo-on-itself", "type": "discusses"},
+      {"source": "task-demo-on-itself", "target": "task-phase1-poc", "type": "applies_to"}
+    ]
+  }
+}

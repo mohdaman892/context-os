@@ -1,0 +1,35 @@
+{
+  "session_id": "session-007",
+  "project": "payment-service",
+  "objective": "Database transaction discussion",
+  "messages": [
+    {
+      "role": "user",
+      "content": "How should we wrap payment ledger writes? Use a Postgres transaction in ledger.py?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: use a single Postgres transaction for ledger rows. Constraint: do not mix Redis cache writes into the SQL transaction."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-db-tx",
+        "type": "decision",
+        "title": "Single Postgres transaction for ledger",
+        "content": "Ledger writes in ledger.py use one Postgres transaction and stay separate from retry bookkeeping."
+      },
+      {
+        "id": "file:payment-service:ledger.py",
+        "type": "file",
+        "title": "ledger.py",
+        "content": "Payment ledger persistence."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-007", "target": "decision-db-tx", "type": "produces"},
+      {"source": "conversation:session-007", "target": "file:payment-service:ledger.py", "type": "modifies"}
+    ]
+  }
+}

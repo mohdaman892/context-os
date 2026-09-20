@@ -1,0 +1,51 @@
+{
+  "session_id": "session-004",
+  "project": "payment-service",
+  "objective": "Payment retry architecture",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Design retry handling for the payment API in payment_service.py. Transient processor failures should retry with backoff."
+    },
+    {
+      "role": "assistant",
+      "content": "Architecture: wrap charge() in payment_service.py with retry. We decided to treat timeouts and 5xx as retryable. Task: payment retry. Constraint: do not retry non-idempotent capture twice without an idempotency key."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "architecture-payment-retry",
+        "type": "architecture",
+        "title": "Payment retry with backoff",
+        "content": "payment_service.py retries transient charge failures with backoff and an idempotency key."
+      },
+      {
+        "id": "task-payment-retry",
+        "type": "task",
+        "title": "Payment retry",
+        "content": "Add retry handling to the payment API."
+      },
+      {
+        "id": "constraint-retry-idempotent",
+        "type": "constraint",
+        "title": "Retries require idempotency keys",
+        "content": "Do not retry non-idempotent payment capture without an idempotency key."
+      },
+      {
+        "id": "file:payment-service:payment_service.py",
+        "type": "file",
+        "title": "payment_service.py",
+        "content": "Payment charge and retry entry point."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-004", "target": "architecture-payment-retry", "type": "produces"},
+      {"source": "conversation:session-004", "target": "task-payment-retry", "type": "discusses"},
+      {"source": "conversation:session-004", "target": "constraint-retry-idempotent", "type": "produces"},
+      {"source": "conversation:session-004", "target": "file:payment-service:payment_service.py", "type": "modifies"},
+      {"source": "architecture-payment-retry", "target": "task-payment-retry", "type": "applies_to"},
+      {"source": "constraint-retry-idempotent", "target": "task-payment-retry", "type": "applies_to"}
+    ]
+  }
+}

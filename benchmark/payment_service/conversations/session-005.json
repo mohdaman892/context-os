@@ -1,0 +1,45 @@
+{
+  "session_id": "session-005",
+  "project": "payment-service",
+  "objective": "Redis timeout issue",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Retry state in Redis is timing out. RedisTimeoutError from payment_service.py when storing retry attempts."
+    },
+    {
+      "role": "assistant",
+      "content": "Problem: RedisTimeoutError during retry bookkeeping. Decision: use Redis for caching retry counters for now. This is unstable under load."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "problem-redis-timeout",
+        "type": "problem",
+        "title": "RedisTimeoutError on retry counters",
+        "content": "Redis timed out while payment_service.py stored retry attempt state."
+      },
+      {
+        "id": "decision-redis-cache",
+        "type": "decision",
+        "title": "Use Redis for retry counters",
+        "content": "Store payment retry counters in Redis. Later superseded because Redis caused instability."
+      },
+      {
+        "id": "error:payment-service:RedisTimeoutError",
+        "type": "error",
+        "title": "RedisTimeoutError",
+        "content": "Encountered RedisTimeoutError while writing retry state."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-005", "target": "problem-redis-timeout", "type": "produces"},
+      {"source": "conversation:session-005", "target": "decision-redis-cache", "type": "produces"},
+      {"source": "conversation:session-005", "target": "error:payment-service:RedisTimeoutError", "type": "encounters"},
+      {"source": "conversation:session-005", "target": "file:payment-service:payment_service.py", "type": "modifies"},
+      {"source": "problem-redis-timeout", "target": "task-payment-retry", "type": "applies_to"},
+      {"source": "decision-redis-cache", "target": "task-payment-retry", "type": "applies_to"}
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "session_id": "session-006",
+  "project": "payment-service",
+  "objective": "Retry policy decision",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Redis caused instability. What should we do for payment retry policy?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: Redis caused instability; use an in-process retry policy with exponential backoff in payment_service.py. This supersedes storing retry counters in Redis. Keep the idempotency key constraint."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-retry-policy",
+        "type": "decision",
+        "title": "In-process retry policy instead of Redis",
+        "content": "Use internal in-process retry with exponential backoff for payments. Do not use Redis for retry counters."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-006", "target": "decision-retry-policy", "type": "produces"},
+      {"source": "decision-retry-policy", "target": "decision-redis-cache", "type": "supersedes"},
+      {"source": "decision-retry-policy", "target": "task-payment-retry", "type": "applies_to"},
+      {"source": "decision-retry-policy", "target": "architecture-payment-retry", "type": "applies_to"},
+      {"source": "conversation:session-006", "target": "problem-redis-timeout", "type": "references"},
+      {"source": "conversation:session-006", "target": "file:payment-service:payment_service.py", "type": "modifies"}
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "session_id": "session-003",
+  "project": "context-os",
+  "objective": "Local storage: SQLite instead of Neo4j",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Should we use Neo4j or Postgres + pgvector for the graph and embeddings?"
+    },
+    {
+      "role": "assistant",
+      "content": "Decision: SQLite for graph rows, FTS5 for keyword seeds, numpy + float32 BLOBs for vectors, filesystem for raw conversation JSON. No Neo4j, Postgres, Redis, Kafka, FAISS, Qdrant, or Kubernetes.\n\nRationale: we are validating the retrieval algorithm, not infrastructure. Storage is behind repositories so it can be replaced later.\n\nFiles: src/contextos/storage/database.py schema; repositories in src/contextos/storage/repositories/. Raw artifacts go under data_dir from contextos.toml (default .contextos/data)."
+    },
+    {
+      "role": "user",
+      "content": "What about FTS5 sync?"
+    },
+    {
+      "role": "assistant",
+      "content": "On every node upsert we delete and reinsert into nodes_fts (title + content, porter tokenizer). Keyword seeds use AND of the two longest query terms, then OR fallback. Stopwords like fix/the/why are stripped."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "decision-sqlite-local",
+        "type": "decision",
+        "title": "SQLite + FTS5 + numpy, not Neo4j",
+        "content": "Persist sessions, nodes, edges, embeddings, embedding_cache, and retrieval_runs in SQLite. Keyword search via FTS5. Vector similarity is numpy dot product on normalized embeddings. No Neo4j or hosted vector DB in phase 1."
+      },
+      {
+        "id": "file:context-os:src/contextos/storage/database.py",
+        "type": "file",
+        "title": "src/contextos/storage/database.py",
+        "content": "SQLite schema and connection for nodes, edges, embeddings, FTS5."
+      },
+      {
+        "id": "file:context-os:contextos.toml",
+        "type": "file",
+        "title": "contextos.toml",
+        "content": "Local config: data_dir, embedding model, graph weights, retrieval packer limits."
+      },
+      {
+        "id": "tech-sqlite",
+        "type": "technology",
+        "title": "SQLite",
+        "content": "Embedded database for the POC graph and embedding BLOBs."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-003", "target": "decision-sqlite-local", "type": "produces"},
+      {"source": "conversation:session-003", "target": "file:context-os:src/contextos/storage/database.py", "type": "modifies"},
+      {"source": "conversation:session-003", "target": "file:context-os:contextos.toml", "type": "modifies"},
+      {"source": "decision-sqlite-local", "target": "task-phase1-poc", "type": "applies_to"}
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "session_id": "session-002",
+  "project": "payment-service",
+  "objective": "JWT implementation",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Implement JWT validation middleware in auth_middleware.py using HS256. Handlers should not parse tokens."
+    },
+    {
+      "role": "assistant",
+      "content": "Implemented auth_middleware.py. The middleware reads Authorization Bearer tokens, validates JWT, and attaches the subject. Constraint: must not accept unsigned tokens."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "file:payment-service:auth_middleware.py",
+        "type": "file",
+        "title": "auth_middleware.py",
+        "content": "Shared JWT validation middleware."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-002", "target": "file:payment-service:auth_middleware.py", "type": "modifies"},
+      {"source": "conversation:session-002", "target": "decision-jwt-middleware", "type": "references"},
+      {"source": "file:payment-service:auth_middleware.py", "target": "decision-jwt-middleware", "type": "applies_to"}
+    ]
+  }
+}

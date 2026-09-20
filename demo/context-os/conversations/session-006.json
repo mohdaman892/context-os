@@ -1,0 +1,73 @@
+{
+  "session_id": "session-006",
+  "project": "context-os",
+  "objective": "Retrieval strategies and do not traverse the project hub",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Implement vector-only vs graph retrieval. I almost BFS'd the whole project."
+    },
+    {
+      "role": "assistant",
+      "content": "Architecture in src/contextos/retrieval/engine.py: query embed + FTS seeds → weighted expansion (max_hops=2, min_path_strength, path_decay) → linear ranking → pack.\n\nStrategies in src/contextos/retrieval/strategies.py are flags, not five engines: A vector, B keyword, C vector+graph, D +temporal, E +token-aware pack.\n\nProblem we hit in demo: belongs_to edges to the project node connected JWT chats to payment-retry queries. Same-project is not the same as related.\n\nDecision: do not expand through PROJECT nodes in src/contextos/graph/graph.py. belongs_to is a filter, not a traversal highway.\n\nTemporal: supersedes + recency. Prefer the current decision unless the query looks historical ('what was the', originally, previously)."
+    },
+    {
+      "role": "user",
+      "content": "Where are edge weights?"
+    },
+    {
+      "role": "assistant",
+      "content": "In contextos.toml [graph.weights], not hardcoded. supersedes/references 0.95, modifies/applies_to/produces ~0.85, discusses 0.55, contains 0.4, belongs_to 0.25. Hand-tuned and unscientific; ablation is possible because they are config."
+    }
+  ],
+  "gold": {
+    "nodes": [
+      {
+        "id": "architecture-hybrid-retrieval",
+        "type": "architecture",
+        "title": "Seed, expand, rank, pack",
+        "content": "retrieve_context in engine.py: vector and keyword seeds, hop-limited weighted expansion, multi-signal ranking, token packing, RetrievalTrace per node."
+      },
+      {
+        "id": "decision-skip-project-hub",
+        "type": "decision",
+        "title": "Do not traverse PROJECT nodes",
+        "content": "Expanding through belongs_to project leaked unrelated conversations (e.g. JWT into retry queries). Skip PROJECT in ContinuityGraph.neighbors."
+      },
+      {
+        "id": "problem-project-hub-leak",
+        "type": "problem",
+        "title": "Project hub leaked unrelated context",
+        "content": "Undirected expansion via belongs_to connected every conversation in the project within two hops."
+      },
+      {
+        "id": "file:context-os:src/contextos/retrieval/engine.py",
+        "type": "file",
+        "title": "src/contextos/retrieval/engine.py",
+        "content": "Orchestrates seeds, expansion, ranking, packing, telemetry."
+      },
+      {
+        "id": "file:context-os:src/contextos/graph/graph.py",
+        "type": "file",
+        "title": "src/contextos/graph/graph.py",
+        "content": "ContinuityGraph; neighbors skip PROJECT hubs."
+      },
+      {
+        "id": "file:context-os:src/contextos/graph/traversal.py",
+        "type": "file",
+        "title": "src/contextos/graph/traversal.py",
+        "content": "Weighted hop-limited expansion with path decay and min_path_strength cutoff."
+      }
+    ],
+    "edges": [
+      {"source": "conversation:session-006", "target": "architecture-hybrid-retrieval", "type": "produces"},
+      {"source": "conversation:session-006", "target": "decision-skip-project-hub", "type": "produces"},
+      {"source": "conversation:session-006", "target": "problem-project-hub-leak", "type": "produces"},
+      {"source": "conversation:session-006", "target": "file:context-os:src/contextos/retrieval/engine.py", "type": "modifies"},
+      {"source": "conversation:session-006", "target": "file:context-os:src/contextos/graph/graph.py", "type": "modifies"},
+      {"source": "conversation:session-006", "target": "file:context-os:src/contextos/graph/traversal.py", "type": "modifies"},
+      {"source": "decision-skip-project-hub", "target": "problem-project-hub-leak", "type": "applies_to"},
+      {"source": "decision-skip-project-hub", "target": "architecture-hybrid-retrieval", "type": "applies_to"}
+    ]
+  }
+}
